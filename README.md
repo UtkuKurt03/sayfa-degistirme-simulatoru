@@ -9,9 +9,10 @@ FIFO, LRU ve Optimal sayfa değiştirme algoritmalarını karşılaştırmayı p
 - Sabina: Ortak kod yapısı, proje öneri formu ve birleştirme.
 - Utku: FIFO algoritması.
 - İlayda: LRU algoritması.
-- İlayza: Optimal algoritması.
+- İlayda: Optimal algoritması (İlayza gruptan ayrıldığı için Optimal kısmını İlayda üstlendi).
 
 FIFO, Belady ve LRU örnekleri Windows’ta Python 3.14.3 ile test edilmiştir.
+Optimal örneği Windows’ta Python 3.12.10 ile test edilmiştir.
 Uygulama terminal üzerinden çalışacaktır.
 
 ## Normal FIFO Örneği 
@@ -29,8 +30,18 @@ python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından pytho
 python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "LRUİlayda/main.py" yazılacak.
 Aynı diziyle 3 çerçevede 10 sayfa hatası oluşur. FIFO ve LRU örnekleri şu anda ayrı ayrı çalışır.
 
+## Optimal Örneği
+Önce proje klasörü açılıp sağ tıklayıp terminal açılacak.
+python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "Optimalİlayda/optimal.py" yazılacak.
+Optimal algoritma, bellek doluyken gelecekte en geç kullanılacak (ya da hiç kullanılmayacak) sayfayı çıkarır.
+Aynı diziyle 3 çerçevede 7, 6 çerçevede 5 sayfa hatası oluşur.
+Farklı bir dizi için: python "Optimalİlayda/optimal.py" --pages "7 0 1 2 0 3 0 4" --frames 3 4
+
 ## Güncel Durum 
-FIFO örneği , FIFO’da Belady anomalisini gösteren örnek ve LRU algoritmaları şu anda bağımsız olarak çalışmaktadır.
+FIFO örneği , FIFO’da Belady anomalisini gösteren örnek, LRU ve Optimal algoritmaları şu anda bağımsız olarak çalışmaktadır.
 FIFO örneğinde 3 çerçevede 9 sayfa hatası , 6 çerçeve de 5 sayfa hatası bulunuyor.
 Belady örneğinde ise 3 çerçevede 9 sayfa hatası , 4 çerçeve de 10 sayfa hatası bulunuyor.
 LRU örneğinde ise 3 çerçevede 10 sayfa hatası , 6 çerçeve de 5 sayfa hatası bulunuyor.
+Optimal örneğinde ise 3 çerçevede 7 sayfa hatası , 6 çerçeve de 5 sayfa hatası bulunuyor.
+
+> Not: Optimal algoritması hazırlanırken Claude'dan (yapay zekâ) destek alınmıştır.
