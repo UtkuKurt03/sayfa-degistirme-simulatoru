@@ -37,4 +37,4 @@ Tüm örneklerde `6, 7, 8, 9, 6, 7, 2, 6, 7, 8, 9, 2` dizisi kullanılır. Örne
 
 ## Güncel Durum
 
-FIFO ve LRU sınıfta sunuldu. Optimal algoritması da eklendi. Üç algoritma ve Belady anomalisi örneği terminalden ayrı ayrı çalıştırılabilir. Sonraki adım, Sabina’nın algoritmaları ortak bir arayüzde birleştirmesi.
+FIFO , LRU ve Optimal algoritması hazır. Üç algoritma ve Belady anomalisi örneği terminalden ayrı ayrı çalıştırılabilir. Sonraki adım, Sabina’nın algoritmaları ortak bir arayüzde birleştirmesi.
