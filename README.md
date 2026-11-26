@@ -1,54 +1,40 @@
 # Sayfa Değiştirme Simülatörü
 
-BİM361 İşletim Sistemleri dersi dönem projesi.
-
-FIFO, LRU ve Optimal sayfa değiştirme algoritmalarını karşılaştırmayı planlıyoruz.
+BİM361 İşletim Sistemleri dersi dönem projesi. FIFO, LRU ve Optimal sayfa değiştirme algoritmalarını aynı sayfa dizisi ve çerçeve sayılarıyla karşılaştırıyoruz.
 
 ## Görev Dağılımı
 
-- Sabina: Ortak kod yapısı, proje öneri formu ve birleştirme.
-- Utku: FIFO algoritması.
-- İlayda: LRU algoritması.
-- İlayza: Optimal algoritması.
+- **Utku** — FIFO, Belady anomalisi örneği ve Optimal algoritması
+- **İlayda** — LRU algoritması
+- **Sabina** — Proje öneri formu, ortak kod yapısı ve arayüzde birleştirme
 
-FIFO, Belady ve LRU örnekleri Windows’ta Python 3.14.3 ile test edilmiştir.
-Uygulama terminal üzerinden çalışacaktır.
+## Çalıştırma
 
-## Normal FIFO Örneği 
-Önce proje klasörü açılıp sağ tıklayıp terminal açılacak . 
-python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "FIFOUtku/fifoalgoritmasıutku.py" yazılacak.
-Bu demoda kullanılan "6, 7, 8, 9, 6, 7, 2, 6, 7, 8, 9, 2" sayfa dizisi 3 ve 6 çerçeveyle çalıştırılır. (Bu örnekteki sayıları ChatGPT ile aldım.)
-
-## BeladyAnomalisi içeren FIFO Örneği
-Önce proje klasörü açılıp sağ tıklayıp terminal açılacak . 
-python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "FIFOUtku/fifobeladyutku.py" yazılacak.
-"6, 7, 8, 9, 6, 7, 2, 6, 7, 8, 9, 2" sayfa dizisinde FIFO, 3 çerçeveyle 9, 4 çerçeveyle 10 sayfa hatası verir. Bu örnekte çerçeve sayısı arttığında sayfa hatası da artar. (Bu örnekteki sayıları ChatGPT ile aldım.)
-
-## LRU Örneği
-Önce proje klasörü açılıp sağ tıklayıp terminal açılacak .
-python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "LRUİlayda/main.py" yazılacak.
-Aynı diziyle 3 çerçevede 10 sayfa hatası oluşur. FIFO ve LRU örnekleri şu anda ayrı ayrı çalışır.
-
-### Optimal örneği
-
-Projenin ana klasöründe terminali açıp şu komutu çalıştırın.
+Projenin ana klasöründe terminali açın ve denemek istediğiniz örneğin komutunu çalıştırın.
 
 ```powershell
+python "FIFOUtku/fifoalgoritmasıutku.py"
+python "FIFOUtku/fifobeladyutku.py"
+python "LRUİlayda/main.py"
 python "OptimalUtkuİlayda/optimal.py"
 ```
 
-Bellek dolduğunda Optimal, bir daha kullanılmayacak sayfayı çıkarır.
-Bellekteki tüm sayfalar tekrar kullanılacaksa, bir sonraki erişimi en geç olanı çıkarır.
+FIFO, Belady ve LRU örnekleri Windows’ta Python 3.14.3 ile test edildi.
 
-Örnek, FIFO ve LRU ile aynı sayfa dizisini 3 ve 6 çerçeveyle çalıştırır.
+## Örnek Sonuçlar
 
-| Çerçeve sayısı | Sayfa hatası | İsabet |
+Tüm örneklerde `6, 7, 8, 9, 6, 7, 2, 6, 7, 8, 9, 2` dizisi kullanılır. Örnek dizi ChatGPT desteğiyle hazırlandı.
+
+| Algoritma | 3 çerçevede hata | 6 çerçevede hata |
 | --- | ---: | ---: |
-| 3 | 7 | 5 |
-| 6 | 5 | 7 |
+| FIFO | 9 | 5 |
+| LRU | 10 | 5 |
+| Optimal | 7 | 5 |
 
-## Güncel Durum 
-FIFO örneği , FIFO’da Belady anomalisini gösteren örnek ve LRU algoritmaları şu anda bağımsız olarak çalışmaktadır.
-FIFO örneğinde 3 çerçevede 9 sayfa hatası , 6 çerçeve de 5 sayfa hatası bulunuyor.
-Belady örneğinde ise 3 çerçevede 9 sayfa hatası , 4 çerçeve de 10 sayfa hatası bulunuyor.
-LRU örneğinde ise 3 çerçevede 10 sayfa hatası , 6 çerçeve de 5 sayfa hatası bulunuyor.
+**Belady anomalisi örneğinde** aynı dizi FIFO ile 3 ve 4 çerçevede çalıştırılır. Çerçeve sayısı 3’ten 4’e çıktığında sayfa hatası 9’dan 10’a yükselir.
+
+**Optimal**, sayfa hatası olduğunda ve bellek doluysa bir daha kullanılmayacak sayfayı çıkarır. Tüm sayfalar tekrar kullanılacaksa bir sonraki erişimi en geç olan sayfayı seçer.
+
+## Güncel Durum
+
+FIFO ve LRU sınıfta sunuldu. Optimal algoritması da eklendi. Üç algoritma ve Belady anomalisi örneği terminalden ayrı ayrı çalıştırılabilir. Sonraki adım, Sabina’nın algoritmaları ortak bir arayüzde birleştirmesi.
