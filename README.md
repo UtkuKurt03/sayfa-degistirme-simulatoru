@@ -32,10 +32,10 @@ Aynı diziyle 3 çerçevede 10 sayfa hatası oluşur. FIFO ve LRU örnekleri şu
 
 ## Optimal Örneği
 Önce proje klasörü açılıp sağ tıklayıp terminal açılacak.
-python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "Optimal/optimal.py" yazılacak.
+python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "Optimalİlayda/optimal.py" yazılacak.
 Optimal algoritma, bellek doluyken gelecekte en geç kullanılacak (ya da hiç kullanılmayacak) sayfayı çıkarır.
 Aynı diziyle 3 çerçevede 7, 6 çerçevede 5 sayfa hatası oluşur.
-Farklı bir dizi için: python "Optimal/optimal.py" --pages "7 0 1 2 0 3 0 4" --frames 3 4
+Farklı bir dizi için: python "Optimalİlayda/optimal.py" --pages "7 0 1 2 0 3 0 4" --frames 3 4
 
 ## Güncel Durum 
 FIFO örneği , FIFO’da Belady anomalisini gösteren örnek, LRU ve Optimal algoritmaları şu anda bağımsız olarak çalışmaktadır.
