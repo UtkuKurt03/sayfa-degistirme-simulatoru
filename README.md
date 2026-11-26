@@ -29,6 +29,24 @@ python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından pytho
 python --version yazarak 3.10 ve üzeri olduğu kontrol edilecek ardından python "LRUİlayda/main.py" yazılacak.
 Aynı diziyle 3 çerçevede 10 sayfa hatası oluşur. FIFO ve LRU örnekleri şu anda ayrı ayrı çalışır.
 
+### Optimal örneği
+
+Projenin ana klasöründe terminali açıp şu komutu çalıştırın.
+
+```powershell
+python "OptimalUtkuİlayda/optimal.py"
+```
+
+Bellek dolduğunda Optimal, bir daha kullanılmayacak sayfayı çıkarır.
+Bellekteki tüm sayfalar tekrar kullanılacaksa, bir sonraki erişimi en geç olanı çıkarır.
+
+Örnek, FIFO ve LRU ile aynı sayfa dizisini 3 ve 6 çerçeveyle çalıştırır.
+
+| Çerçeve sayısı | Sayfa hatası | İsabet |
+| --- | ---: | ---: |
+| 3 | 7 | 5 |
+| 6 | 5 | 7 |
+
 ## Güncel Durum 
 FIFO örneği , FIFO’da Belady anomalisini gösteren örnek ve LRU algoritmaları şu anda bağımsız olarak çalışmaktadır.
 FIFO örneğinde 3 çerçevede 9 sayfa hatası , 6 çerçeve de 5 sayfa hatası bulunuyor.
