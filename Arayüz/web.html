@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sayfa Değiştirme Simülatörü</title>
+<style>
+:root{color-scheme:dark;--zemin:#10141e;--panel:#191f2c;--kenar:#313b50;--yazi:#f0f4fb;--soluk:#acbad0;--mavi:#9dbbff;--yesil:#85e2b6;--turuncu:#ffc4a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:1rem/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid var(--kenar);background:linear-gradient(115deg,#1c2f57,#151b2b 78%)}
+header div,main{max-width:1160px;margin:auto;padding:24px clamp(16px,4vw,42px)}
+header div{padding-top:36px;padding-bottom:32px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.75rem,5vw,3rem);line-height:1.12;letter-spacing:-.035em}h2{font-size:1.15rem}
+header p,#senaryo,.ikincil{color:var(--soluk)}header p{margin-top:12px}
+main{display:grid;gap:20px}
+form,.panel,.kart{background:var(--panel);border:1px solid var(--kenar);border-radius:14px}
+form,.panel{padding:18px}
+.girdiler{display:grid;grid-template-columns:minmax(220px,1fr) 125px 150px;gap:12px}
+label{display:grid;gap:6px;font-size:.9rem;font-weight:650}
+input,select,button{font:inherit;border:1px solid var(--kenar);border-radius:8px;min-height:42px;padding:8px 12px;color:var(--yazi);background:#111724}
+select{appearance:none;background:#111724 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23acbad0' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:32px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+button{cursor:pointer;font-weight:650}button:hover{border-color:var(--mavi)}
+.birincil{background:#a4bfff;color:#0c1b38;border-color:transparent}
+.dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#uyari{color:var(--turuncu);margin-top:10px}#uyari:empty{display:none}
+#kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.kart{padding:14px 16px;border-top:3px solid var(--mavi)}
+.kart strong{display:block;font-size:2.1rem;line-height:1.2;margin:5px 0;font-variant-numeric:tabular-nums}
+.kart p{color:var(--soluk);font-size:.9rem}
+#senaryo{margin-bottom:8px}
+#sekmeler{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#sekmeler button[aria-pressed=true]{background:#294477;border-color:#83a5ee}
+.tablo-alani{overflow:auto;max-height:440px}
+table{border-collapse:collapse;width:100%;min-width:520px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--kenar)}
+th{position:sticky;top:0;background:#252e41;color:var(--soluk);font-size:.9rem}
+.isabet{color:var(--yesil)}.hata{color:var(--turuncu)}.bellek{font-family:monospace}
+@media(max-width:610px){.girdiler{grid-template-columns:1fr 1fr}.girdiler label:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div><h1>Sayfa Değiştirme Simülatörü</h1><p>FIFO, LRU ve Optimal’i aynı sayfa dizisinde karşılaştır.</p></div></header>
+<main>
+<form id="girdiler">
+  <div class="girdiler">
+    <label>Sayfa dizisi<input id="sayfalar" value="6, 7, 8, 9, 6, 7, 2, 6, 7, 8, 9, 2" placeholder="Örn. 1, 2, 3" required></label>
+    <label>Çerçeve<input id="cerceve" type="number" min="1" max="30" value="3" required></label>
+    <label>Algoritma<select id="algoritma"><option value="hepsi">Tümü</option><option value="fifo">FIFO</option><option value="lru">LRU</option><option value="optimal">Optimal</option></select></label>
+  </div>
+  <div class="dugmeler"><button class="birincil" type="submit">Çalıştır</button><button id="belady" type="button">Belady örneği</button></div>
+  <p id="uyari" role="alert"></p>
+</form>
+<section aria-label="Karşılaştırma">
+  <p id="senaryo" aria-live="polite"></p>
+  <div id="kartlar"></div>
+</section>
+<section class="panel" aria-label="Erişim ayrıntıları">
+  <h2>Erişim adımları</h2>
+  <div id="sekmeler" aria-label="Gösterilecek sonuç"></div>
+  <div class="tablo-alani" tabindex="0" aria-label="Erişim adımları tablosu">
+    <table>
+      <thead><tr><th scope="col">Adım</th><th scope="col">Sayfa</th><th scope="col">Sonuç</th><th scope="col">Çıkan</th><th scope="col">Bellek</th></tr></thead>
+      <tbody id="adimlar"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<script>
+const sec = Kimlik => document.getElementById(Kimlik);
+const adlar = {fifo: "FIFO", lru: "LRU", optimal: "Optimal"};
+const ornek = sec("sayfalar").value;
+let sonIstek;
+
+function eleman(tur, yazi, sinif) {
+  const oge = document.createElement(tur);
+  if (yazi !== undefined) oge.textContent = yazi;
+  if (sinif) oge.className = sinif;
+  return oge;
+}
+
+function goster(sonuclar, belady) {
+  const kartlar = sec("kartlar");
+  const sekmeler = sec("sekmeler");
+  kartlar.replaceChildren();
+  sekmeler.replaceChildren();
+  const ilk = sonuclar[0];
+  const fark = belady ? sonuclar[1].hata - ilk.hata : 0;
+  sec("senaryo").textContent = belady
+    ? `Belady örneği · FIFO · 3 çerçevede ${ilk.hata}, 4 çerçevede ${sonuclar[1].hata} sayfa hatası${fark > 0 ? " · Belady anomalisi görüldü" : ""}`
+    : `${ilk.cerceve} çerçeve · ${ilk.adimlar.length} sayfa erişimi`;
+
+  for (const sonuc of sonuclar) {
+    const baslik = belady ? `${sonuc.cerceve} çerçeve` : adlar[sonuc.ad];
+    const kart = eleman("article", undefined, "kart");
+    kart.append(eleman("h2", baslik), eleman("strong", sonuc.hata),
+      eleman("p", `Sayfa hatası · ${sonuc.isabet} isabet`));
+    kartlar.append(kart);
+
+    const dugme = eleman("button", baslik);
+    dugme.type = "button";
+    dugme.setAttribute("aria-pressed", "false");
+    dugme.addEventListener("click", () => {
+      for (const secenek of sekmeler.children) secenek.setAttribute("aria-pressed", String(secenek === dugme));
+      const satirlar = sonuc.adimlar.map(adim => {
+        const satir = eleman("tr");
+        satir.append(eleman("td", adim.number), eleman("td", adim.page),
+          eleman("td", adim.hit ? "İsabet" : "Sayfa hatası", adim.hit ? "isabet" : "hata"),
+          eleman("td", adim.evicted ?? "—"), eleman("td", adim.memory.join(" · "), "bellek"));
+        return satir;
+      });
+      sec("adimlar").replaceChildren(...satirlar);
+    });
+    sekmeler.append(dugme);
+  }
+  sekmeler.firstElementChild.click();
+}
+
+async function calistir(belady = false) {
+  if (sonIstek) sonIstek.abort();
+  const istek = new AbortController();
+  sonIstek = istek;
+  sec("uyari").textContent = "";
+  const sorgu = new URLSearchParams({
+    sayfalar: belady ? ornek : sec("sayfalar").value,
+    cerceve: belady ? "3" : sec("cerceve").value,
+    algoritma: belady ? "belady" : sec("algoritma").value
+  });
+  try {
+    const yanit = await fetch(`/api/simulasyon?${sorgu}`, {signal: istek.signal});
+    const veri = await yanit.json();
+    if (!istek.signal.aborted) {
+      if (yanit.ok) goster(veri, belady);
+      else sec("uyari").textContent = veri.hata;
+    }
+  } catch (hata) {
+    if (hata.name !== "AbortError") sec("uyari").textContent = "Python sunucusuna ulaşılamadı.";
+  }
+}
+
+sec("girdiler").addEventListener("submit", olay => {
+  olay.preventDefault();
+  calistir();
+});
+sec("belady").addEventListener("click", () => calistir(true));
+calistir();
+</script>
+</body>
+</html>
