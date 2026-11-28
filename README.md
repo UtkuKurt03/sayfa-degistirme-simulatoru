@@ -53,4 +53,4 @@ FIFO, LRU ve Optimal ortak tarayıcı arayüzünde çalışır. Üç algoritman�
 
 - **Utku** — FIFO, Belady anomalisi örneği ve Optimal algoritması
 - **İlayda** — LRU ve Optimal algoritması
-- **Sabina** — Proje öneri formu ve ortak kod yapısı ve birleştirme
+- **Sabina** — Proje öneri formu , ortak kod yapısı ve birleştirme
