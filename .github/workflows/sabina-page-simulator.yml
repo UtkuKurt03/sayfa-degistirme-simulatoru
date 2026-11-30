@@ -1,0 +1,43 @@
+name: Sabina Page Simulator Checks
+
+on:
+  push:
+    paths:
+      - 'Sayfa_Degistirme_Simulatoru_Sabina/**'
+      - '.github/workflows/sabina-page-simulator.yml'
+  pull_request:
+    paths:
+      - 'Sayfa_Degistirme_Simulatoru_Sabina/**'
+      - '.github/workflows/sabina-page-simulator.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.10', '3.12']
+
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        working-directory: Sayfa_Degistirme_Simulatoru_Sabina
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run automatic tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run simulator demo
+        run: python main.py -f data/ornek.txt -k 3 --summary --no-color
+
