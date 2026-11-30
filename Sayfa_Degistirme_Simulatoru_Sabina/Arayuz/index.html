@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d31">
+  <meta name="description" content="Sayfa Değiştirme Simülatörü Sabina — FIFO, LRU, Optimal, Clock, LFU ve Aging algoritmalarının gerçek Python entegrasyonuyla sayfa değiştirme laboratuvarı.">
+  <title>Sayfa Değiştirme Simülatörü — Sabina</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app-shell" id="ust">
+<header class="site-header">
+  <div class="header-wrap">
+    <a class="brand" href="#ust" aria-label="Sayfa Değiştirme Simülatörü Sabina ana sayfa">
+      <span class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-type"><strong>SayfaSim<span>Sabina</span></strong><small>BELLEK YÖNETİMİ LABORATUVARI</small></span>
+    </a>
+    <nav class="primary-nav" aria-label="Ana gezinme"><a href="#simulasyon">Simülasyon</a><a href="#karsilastirma">Performans</a><a href="#analiz">Analiz</a><a href="#mimari">Sistem</a></nav>
+    <div class="header-actions"><span class="server-status" id="connection" role="status"><i></i><span id="server-label">Python motoru bağlanıyor</span></span><a class="header-cta" href="#simulasyon">Laboratuvarı aç <span>↗</span></a></div>
+  </div>
+</header>
+<main>
+  <section class="intro container" aria-labelledby="page-title">
+    <div class="intro-copy"><div class="section-kicker"><span class="kicker-line"></span> BİM 361 / İŞLETİM SİSTEMLERİ / WEB LAB V2.0</div>
+      <h1 id="page-title">Bellek kararlarını<br><span>veriye dönüştür.</span></h1>
+      <p>Altı sayfa değiştirme politikası, tek referans dizisi. Her kararın arkasındaki kuralı incele, sayfa hatalarını karşılaştır ve Belady anomalisini gerçek Python simülasyonuyla keşfet.</p>
+      <div class="intro-actions"><a href="#simulasyon" class="button button-light">Simülasyonu başlat <span>↗</span></a><a href="#mimari" class="text-link">Sistem nasıl çalışır? <span>→</span></a></div>
+      <div class="intro-proof"><span><i class="proof-dot"></i> 6 algoritma</span><span><i class="proof-dot"></i> Gerçek Python API</span><span><i class="proof-dot"></i> İnternet gerektirmez</span></div>
+    </div>
+    <div class="intro-graphic" aria-label="Üç çerçeveli bellek diyagramı">
+      <div class="diagram-top"><span class="diagram-caption">BELLEK DURUMU</span><span class="diagram-live"><i></i> ÖRNEK MODEL</span></div>
+      <div class="diagram-caption-small">Gelen sayfa <b>1</b> · Bellek çerçevesi <b>3</b></div>
+      <div class="memory-preview"><div><small>FRAME / 01</small><strong>6</strong><span>RESIDENT</span></div><div class="memory-highlight"><small>FRAME / 02</small><strong>1</strong><span>NEW PAGE</span></div><div><small>FRAME / 03</small><strong>0</strong><span>RESIDENT</span></div></div>
+      <div class="diagram-bottom"><span><em>!</em> PAGE FAULT</span><span>FIFO · 5 SAYFASI ÇIKARILDI <b>↗</b></span></div>
+      <div class="diagram-foot">Bu diyagram açıklayıcıdır; canlı sonuçlar aşağıdaki Python motorundan alınır.</div>
+    </div>
+  </section>
+
+  <section class="workspace container" id="simulasyon" aria-label="Simülasyon çalışma alanı">
+    <aside class="panel control-panel">
+      <div class="panel-head"><span class="eyeline">01 <i></i> SENARYO STÜDYOSU</span><span class="chip chip-muted">GİRDİ</span></div>
+      <h2>Simülasyonu yapılandır</h2><p class="support">Aynı referans dizisiyle bütün algoritmaları adil koşullarda çalıştır.</p>
+      <label for="refs">Sayfa referans dizisi <span class="required">*</span></label>
+      <textarea id="refs" spellcheck="false" rows="5" aria-describedby="ref-help">3 5 3 0 5 6 5 1 5 1 3 1 4 2 1 0 5 2 0 5</textarea>
+      <small id="ref-help" class="field-help">Boşluk, virgül veya satır sonuyla ayrılmış 0 ve pozitif tam sayılar. En fazla 500 erişim.</small>
+      <div class="input-row"><div><label for="frames">Çerçeve sayısı</label><input id="frames" type="number" min="1" max="24" step="1" value="3"></div><div><label for="presets">Hazır senaryo</label><select id="presets"><option value="example">Ana örnek</option><option value="belady">Belady örneği</option></select></div></div>
+      <div class="button-row"><button type="button" class="button button-soft" id="load-preset">Örneği yükle</button><label class="button button-soft upload-button" for="file-upload">TXT içe aktar<input id="file-upload" type="file" accept=".txt,text/plain" hidden></label></div>
+      <div class="hairline"></div>
+      <div class="section-mini">YENİ İŞ YÜKÜ ÜRET</div>
+      <div class="input-row"><div><label for="workload">Dağılım</label><select id="workload"><option value="locality">Yerellik</option><option value="uniform">Rastgele</option><option value="loop">Döngüsel</option><option value="mixed">Karma</option></select></div><div><label for="length">Erişim sayısı</label><input id="length" type="number" min="1" max="500" value="30"></div></div>
+      <button class="button button-soft full" id="generate" type="button">↻ Tekrarlanabilir örnek üret</button>
+      <div class="hairline"></div>
+      <button class="button button-primary full" id="run" type="button">Algoritmaları çalıştır <span>↗</span></button>
+      <p class="feedback" id="message" role="status" aria-live="polite">Simülatör başlatılıyor…</p>
+      <div class="source-note"><span class="source-icon">✓</span><span>Hesaplamalar istemcide taklit edilmez; <code>simulator/</code> paketinin Python çıktısı kullanılır.</span></div>
+    </aside>
+
+    <div class="workspace-main">
+      <div class="section-overline"><span>CANLI SONUÇ PANELİ</span><span id="run-label">Örnek veri hazırlanıyor</span></div>
+      <section class="metrics" aria-label="Simülasyon özet metrikleri">
+        <article class="metric"><small>TOPLAM ERİŞİM</small><strong id="metric-total">—</strong><span>Referans sayısı</span></article>
+        <article class="metric"><small>ÇERÇEVE SAYISI</small><strong id="metric-frames">—</strong><span>Sanal bellek modeli</span></article>
+        <article class="metric"><small>OPT HATA SAYISI</small><strong id="metric-opt">—</strong><span>Teorik alt sınır</span></article>
+        <article class="metric metric-feature"><small>EN İYİ PRATİK POLİTİKA</small><strong id="metric-best">—</strong><span id="metric-best-algo">OPT dışında</span></article>
+      </section>
+
+      <section class="panel live-panel">
+        <div class="panel-head"><span class="eyeline">02 <i></i> ADIM ADIM ÇALIŞMA</span><span class="chip chip-green">PYTHON MOTORU</span></div>
+        <div class="title-bar"><div><h2>Belleğin her adımını izle</h2><p class="support">HIT / MISS durumu, çıkarılan sayfa ve güncel çerçeveler tek görünümde.</p></div><span class="keyboard-hint">← → tuşlarıyla gez</span></div>
+        <div class="play-controls"><button id="prev" class="icon-button" aria-label="Önceki adım" type="button">←</button><button id="play" class="icon-button play-button" aria-label="Oynat veya durdur" type="button">▶</button><button id="next" class="icon-button" aria-label="Sonraki adım" type="button">→</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Erişim adımı"><span class="step-counter" id="step-label">Adım —</span><select class="speed-select" id="speed" aria-label="Oynatma hızı"><option value="1150">0.7×</option><option value="750" selected>1×</option><option value="420">1.8×</option></select></div>
+        <div class="ref-label"><span>REFERANS AKIŞI</span><small>Bir sayfaya tıklayarak ilgili adıma git</small></div>
+        <div class="reference-strip" id="ref-strip" aria-label="Sayfa erişim sırası"></div>
+        <div class="table-scroll"><table class="data-table" id="step-table"><thead><tr><th>Algoritma</th><th>Çerçeveler</th><th>Durum</th><th>Çıkan</th><th>Σ Hata</th><th>Karar / iç durum</th></tr></thead><tbody id="step-body"><tr><td colspan="6">Veriler yükleniyor…</td></tr></tbody></table></div>
+        <div class="table-caption"><span class="legend-highlight"></span> Turuncu hücre = o adımda yüklenen yeni sayfa <span class="caption-right">Tüm metrikler Python sonuçlarından türetilir</span></div>
+      </section>
+
+      <section class="panel inspector-panel">
+        <div class="inspector-title"><div><span class="eyeline">03 <i></i> KARAR ANALİZİ</span><h2>Algoritma inceleyicisi</h2><p class="support">Seçtiğin politikanın bu adımda neden böyle davrandığını gör.</p></div><div><label for="algo-select">Algoritma seç</label><select id="algo-select"><option value="FIFO">FIFO</option><option value="LRU">LRU</option><option value="OPT">Optimal</option><option value="CLOCK">Clock</option><option value="LFU">LFU</option><option value="AGING">Aging</option></select></div></div>
+        <div class="inspector-body"><div class="inspector-rule"><span>POLİTİKA MANTIĞI</span><b id="inspect-rule">En önce yüklenen sayfa çıkarılır.</b><small id="inspect-complexity">Veri yapısı: deque</small></div><div class="inspector-decision"><span>ŞU ANKİ ERİŞİM</span><b id="inspect-event">—</b><small id="inspect-step">Adım seçilmedi</small></div><div class="inspector-why"><span>ALGORİTMANIN AÇIKLAMASI</span><p id="inspect-decision">Simülasyon başladığında karar açıklaması burada görünecek.</p></div></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="container section-block" id="karsilastirma"><div class="section-heading"><div><span class="eyeline">04 <i></i> KIYASLAMA</span><h2>Altı algoritma. Tek ölçüt.</h2><p>Aynı deneyin hata, isabet ve Optimal farkı sonuçlarını birlikte değerlendirin.</p></div><div class="export-actions"><button id="export-csv" class="button button-outline" type="button" disabled>CSV dışa aktar ↓</button><button id="export-json" class="button button-outline" type="button" disabled>JSON dışa aktar ↓</button><button id="download-report" class="button button-primary" type="button" disabled>HTML rapor ↓</button></div></div>
+    <div class="panel comparison-panel"><div class="table-scroll"><table class="data-table compare-table"><thead><tr><th>Algoritma</th><th>Sayfa hatası</th><th>İsabet</th><th>İsabet oranı</th><th>OPT farkı</th><th>Göreli hata sayısı</th></tr></thead><tbody id="compare-body"><tr><td colspan="6">Simülasyon bekleniyor…</td></tr></tbody></table></div><div class="method-note"><b>Nasıl yorumlanır?</b> Aynı dizide daha az sayfa hatası daha iyi sonuçtur. OPT, gelecekteki erişimleri bildiği için uygulamada kullanılmaz; kıyaslama alt sınırıdır. Bir senaryoda en iyi olan algoritma her senaryoda en iyi olmayabilir.</div></div>
+  </section>
+
+  <section class="container section-block" id="analiz"><div class="section-heading"><div><span class="eyeline">05 <i></i> DENEYSEL ANALİZ</span><h2>Belady anomalisini keşfet.</h2><p>Çerçeve sayısı arttığında hataların artıp artmadığını kontrol et; eğrileri karşılaştır.</p></div><div class="range-controls"><label for="range-min">Başlangıç</label><input id="range-min" type="number" min="1" max="24" value="1"><label for="range-max">Bitiş</label><input id="range-max" type="number" min="1" max="24" value="8"><button id="analyze-run" class="button button-outline" type="button">Grafiği yenile ↻</button></div></div>
+    <div class="panel analysis-panel"><div class="chart-side"><div class="chart-title"><strong>Sayfa hatası / çerçeve sayısı</strong><span>Düşük değer daha iyi</span></div><div class="chart-container" id="chart"><p class="muted">Grafik hazırlanıyor…</p></div><div class="chart-legend" id="legend"></div></div><aside class="anomaly-card"><span class="eyeline">ANOMALİ BULGUSU</span><strong id="anomaly-count">—</strong><span>artış tespit edildi</span><div id="anomaly-list" class="anomaly-list"><div>Hesaplama bekleniyor</div></div><div id="bound" class="bound">Optimal kontrolü bekleniyor</div></aside></div>
+  </section>
+
+  <section class="container system-section" id="mimari"><div class="section-heading"><div><span class="eyeline">06 <i></i> SİSTEM MİMARİSİ</span><h2>Hesaplamalar nerede yapılıyor?</h2><p>Web arayüzü verileri gösterir; algoritma ve analiz kararları doğrudan Python servislerinde üretilir.</p></div><span class="architecture-note">STANDART KÜTÜPHANE • YEREL ÇALIŞMA</span></div>
+    <div class="architecture-flow"><div><small>01 · KULLANICI</small><strong>Referans dizisi + k</strong><span>HTML / CSS / JavaScript</span></div><i>→</i><div><small>02 · API</small><strong>Yerel HTTP sunucusu</strong><span>web_app.py / JSON</span></div><i>→</i><div><small>03 · ÇEKİRDEK</small><strong>6 gerçek algoritma</strong><span>FIFO / LRU / Optimal / Clock / LFU / Aging</span></div><i>→</i><div><small>04 · SONUÇ</small><strong>Adım + metrik + rapor</strong><span>Tablo / SVG / CSV / HTML</span></div></div>
+    <div class="safety-note"><b>Modelin sınırı</b> Bu proje fiziksel RAM'e veya işletim sistemi çekirdeğine müdahale etmez. Gerçek bellek yönetimi politikalarını eğitsel olarak simüle eder; dosya ve API verileri yalnızca yerel bilgisayarında işlenir.</div>
+  </section>
+  <footer class="site-footer"><div class="footer-wrap"><div><strong>SayfaSim<span>Sabina</span></strong><small>BİM 361 · İŞLETİM SİSTEMLERİ</small></div><div>Sabina Gasimova · Doğuş Üniversitesi<br>Sayfa değiştirme algoritmaları eğitim simülatörü</div><a href="#ust">Başa dön ↑</a></div></footer>
+</main>
+</div>
+</body>
+</html>
